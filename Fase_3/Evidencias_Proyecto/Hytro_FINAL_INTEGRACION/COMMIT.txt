@@ -1,0 +1,7 @@
+Hytro Precision — source snapshot
+date: 2026-11-04
+branch: cursor/gcp-firestore-cloud-run-8ec5
+commit: 7dd32cfa6f60a68bac7ff586a32e9fbcc1b2a840
+version: 2.2.0-fitness-sync
+includes: src, server, infra, firestore.rules, capacitor.config, package files, scripts, CI workflows
+excludes: node_modules, android/, dist/, .git, build artifacts

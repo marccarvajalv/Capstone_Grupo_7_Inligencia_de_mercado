@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'cursor/**']
+  pull_request:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - name: Install API deps
+        run: npm ci
+        working-directory: server
+      - name: Start API (sqlite) and verify
+        working-directory: server
+        run: |
+          PORT=8787 HYTRO_JWT_SECRET=ci-secret HYTRO_PERSISTENCE=sqlite HYTRO_AUTH_PROVIDER=local npm start &
+          for i in $(seq 1 40); do
+            curl -sf http://127.0.0.1:8787/health && break
+            sleep 0.5
+          done
+          node ../scripts/verify-api.mjs http://127.0.0.1:8787
+          node ../scripts/verify-alloxentric.mjs http://127.0.0.1:8787

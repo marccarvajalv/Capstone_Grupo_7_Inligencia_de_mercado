@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hytro Precision</string>
+    <string name="title_activity_main">Hytro Precision</string>
+    <string name="package_name">com.hytro.precision.mvp</string>
+    <string name="custom_url_scheme">com.hytro.precision.mvp</string>
+</resources>

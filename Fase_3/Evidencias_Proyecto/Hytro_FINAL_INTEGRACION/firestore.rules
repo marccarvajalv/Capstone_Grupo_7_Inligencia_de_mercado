@@ -1,0 +1,48 @@
+rules_version = '2';
+// Multi-tenant rules: user owns their docs; client_id on write must match custom claim.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isSelf(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+    function claimClient() {
+      return request.auth.token.client_id;
+    }
+    function dataClient() {
+      return resource.data.client_id;
+    }
+    function writeClientOk() {
+      return request.resource.data.client_id == claimClient();
+    }
+
+    match /clients/{clientId} {
+      allow read: if signedIn() && claimClient() == clientId;
+      allow write: if false; // Admin SDK / console only
+    }
+
+    match /users/{userId} {
+      allow read: if isSelf(userId);
+      allow create: if isSelf(userId) && writeClientOk();
+      allow update, delete: if isSelf(userId)
+        && resource.data.client_id == claimClient()
+        && request.resource.data.client_id == claimClient();
+
+      match /docs/{docId} {
+        allow read: if isSelf(userId)
+          && (!('client_id' in resource.data) || dataClient() == claimClient());
+        allow create: if isSelf(userId) && writeClientOk();
+        allow update, delete: if isSelf(userId)
+          && resource.data.client_id == claimClient()
+          && request.resource.data.client_id == claimClient();
+      }
+    }
+
+    // Server-only collections (Admin SDK bypasses rules; clients denied)
+    match /refresh_tokens/{id} { allow read, write: if false; }
+    match /email_tokens/{id} { allow read, write: if false; }
+    match /audit_logs/{id} { allow read, write: if false; }
+  }
+}

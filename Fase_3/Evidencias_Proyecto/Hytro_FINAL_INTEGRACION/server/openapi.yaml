@@ -1,0 +1,169 @@
+openapi: 3.0.3
+info:
+  title: Hytro Precision Capstone API
+  version: 1.0.0
+  description: |
+    API productiva Capstone (`/api/v1`). Alias legacy (`/auth/*`, `/v1/*`) se mantienen
+    por compatibilidad con APKs previos. Ver docs/hytro-api-equivalencias.md.
+servers:
+  - url: http://127.0.0.1:8787
+    description: Local
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+  /api/v1/auth/register:
+    post:
+      summary: Registro (política contraseña C-03, bcrypt 12)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, displayName]
+              properties:
+                email: { type: string }
+                password: { type: string, minLength: 8 }
+                displayName: { type: string }
+      responses:
+        '201':
+          description: Created
+        '400':
+          description: Validation error
+  /api/v1/auth/login:
+    post:
+      summary: Login (rate limit 10 / 30 min)
+      responses:
+        '200':
+          description: Tokens
+        '401':
+          description: Invalid credentials
+        '429':
+          description: Too many attempts
+  /api/v1/auth/refresh:
+    post:
+      summary: Refresh con rotación
+      responses:
+        '200':
+          description: New tokens
+  /api/v1/auth/logout:
+    post:
+      summary: Invalida refresh token
+      responses:
+        '200':
+          description: OK
+  /api/v1/auth/me:
+    get:
+      summary: Usuario actual
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: User
+  /api/v1/users/me:
+    delete:
+      summary: Eliminar cuenta (confirmation ELIMINAR)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Purged
+  /api/v1/medical-screenings:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: List
+    post:
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201':
+          description: Created
+  /api/v1/goals:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: List
+    post:
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201':
+          description: Created
+  /api/v1/equipment:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Current kit
+    put:
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Updated
+  /api/v1/workouts:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: List
+    post:
+      summary: Crear workout (403 MEDICAL_CLEARANCE_REQUIRED sin clearance)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201':
+          description: Created
+        '403':
+          description: Medical block
+        '409':
+          description: DUPLICATE_WORKOUT
+  /api/v1/workouts/{id}:
+    get:
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Detail
+  /api/v1/cuff-checks:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: List
+    post:
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201':
+          description: Created
+  /api/v1/sync/push:
+    post:
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Applied
+        '403':
+          description: Medical block on workouts
+  /api/v1/sync/pull:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Full state
+  /api/v1/migrate:
+    put:
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Migration result
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

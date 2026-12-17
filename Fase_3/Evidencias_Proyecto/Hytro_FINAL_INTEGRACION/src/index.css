@@ -1,0 +1,169 @@
+@import 'tailwindcss';
+
+/* Runtime theme tokens — dark is the default (current look) */
+:root,
+[data-theme='dark'] {
+  --hytro-bg: #0d1117;
+  --hytro-bg-elevated: #121212;
+  --hytro-bg-panel: #161b22;
+  --hytro-plasma: #00d4ff;
+  --hytro-arterial: #ff4b4b;
+  --hytro-bio: #00e676;
+  --hytro-bone: #ffffff;
+  --hytro-ghost: #b0b3b8;
+  --hytro-muted: #6e7681;
+  --hytro-border: #30363d;
+  --hytro-glow-plasma: rgba(0, 212, 255, 0.12);
+  --hytro-glow-arterial: rgba(255, 75, 75, 0.06);
+  --hytro-overlay: rgba(0, 0, 0, 0.7);
+}
+
+[data-theme='light'] {
+  --hytro-bg: #f4f7fb;
+  --hytro-bg-elevated: #ffffff;
+  --hytro-bg-panel: #ffffff;
+  --hytro-plasma: #0088b3;
+  --hytro-arterial: #d92b2b;
+  --hytro-bio: #0a9f4e;
+  --hytro-bone: #0f1720;
+  --hytro-ghost: #4a5560;
+  --hytro-muted: #7a8694;
+  --hytro-border: #d5dde6;
+  --hytro-glow-plasma: rgba(0, 136, 179, 0.1);
+  --hytro-glow-arterial: rgba(217, 43, 43, 0.06);
+  --hytro-overlay: rgba(15, 23, 32, 0.45);
+}
+
+[data-theme='high-contrast'] {
+  --hytro-bg: #000000;
+  --hytro-bg-elevated: #000000;
+  --hytro-bg-panel: #0a0a0a;
+  --hytro-plasma: #00ffff;
+  --hytro-arterial: #ff2222;
+  --hytro-bio: #39ff14;
+  --hytro-bone: #ffffff;
+  --hytro-ghost: #ffffff;
+  --hytro-muted: #e0e0e0;
+  --hytro-border: #ffffff;
+  --hytro-glow-plasma: rgba(0, 255, 255, 0.18);
+  --hytro-glow-arterial: rgba(255, 34, 34, 0.12);
+  --hytro-overlay: rgba(0, 0, 0, 0.85);
+}
+
+@theme {
+  --color-bg: var(--hytro-bg);
+  --color-bg-elevated: var(--hytro-bg-elevated);
+  --color-bg-panel: var(--hytro-bg-panel);
+  --color-plasma: var(--hytro-plasma);
+  --color-arterial: var(--hytro-arterial);
+  --color-bio: var(--hytro-bio);
+  --color-bone: var(--hytro-bone);
+  --color-ghost: var(--hytro-ghost);
+  --color-muted: var(--hytro-muted);
+  --color-border: var(--hytro-border);
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, var(--hytro-glow-plasma), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 100%, var(--hytro-glow-arterial), transparent),
+    var(--color-bg);
+  color: var(--color-bone);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+[data-theme='high-contrast'] body,
+[data-theme='high-contrast'] #root {
+  font-weight: 500;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes scan-line {
+  0% {
+    top: 12%;
+  }
+  50% {
+    top: 78%;
+  }
+  100% {
+    top: 12%;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate-breathe {
+  animation: breathe 3s ease-in-out infinite;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.45s ease-out both;
+}
+
+.animate-scan {
+  animation: scan-line 2.8s ease-in-out infinite;
+}

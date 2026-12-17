@@ -1,0 +1,21 @@
+# One-click: https://render.com/deploy
+# Free web service + persistent disk for Capstone API (H-01 / K-01 / K-02)
+services:
+  - type: web
+    name: hytro-precision-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: HYTRO_JWT_SECRET
+        generateValue: true
+      - key: HYTRO_DATA_DIR
+        value: /data
+      - key: PORT
+        value: "8787"
+    disk:
+      name: hytro-data
+      mountPath: /data
+      sizeGB: 1
